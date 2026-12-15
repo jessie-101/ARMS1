@@ -42,6 +42,28 @@ if RENDER_EXTERNAL_HOSTNAME:
 
 
 # --------------------------------------------------
+# CLOUDINARY CONFIGURATION
+# --------------------------------------------------
+
+CLOUDINARY_CLOUD_NAME = os.getenv('CLOUDINARY_CLOUD_NAME', '')
+CLOUDINARY_API_KEY = os.getenv('CLOUDINARY_API_KEY', '')
+CLOUDINARY_API_SECRET = os.getenv('CLOUDINARY_API_SECRET', '')
+
+CLOUDINARY_ENABLED = all([
+    CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET,
+])
+
+if CLOUDINARY_ENABLED:
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': CLOUDINARY_CLOUD_NAME,
+        'API_KEY': CLOUDINARY_API_KEY,
+        'API_SECRET': CLOUDINARY_API_SECRET,
+    }
+
+
+# --------------------------------------------------
 # APPLICATIONS
 # --------------------------------------------------
 
@@ -52,6 +74,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    'cloudinary',
+    'cloudinary_storage',
 
     'rest_framework',
     'rest_framework_simplejwt',
@@ -194,9 +219,18 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+if CLOUDINARY_ENABLED:
+    DEFAULT_MEDIA_STORAGE = (
+        'cloudinary_storage.storage.MediaCloudinaryStorage'
+    )
+else:
+    DEFAULT_MEDIA_STORAGE = (
+        'django.core.files.storage.FileSystemStorage'
+    )
+
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND': DEFAULT_MEDIA_STORAGE,
     },
     'staticfiles': {
         'BACKEND': (

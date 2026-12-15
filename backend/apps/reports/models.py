@@ -1,6 +1,14 @@
- 
+
 from django.conf import settings
+from django.core.files.storage import default_storage
 from django.db import models
+
+
+if settings.CLOUDINARY_ENABLED:
+    from cloudinary_storage.storage import RawMediaCloudinaryStorage
+    RAW_FILE_STORAGE = RawMediaCloudinaryStorage()
+else:
+    RAW_FILE_STORAGE = default_storage
 
 
 class Report(models.Model):
@@ -27,7 +35,12 @@ class Report(models.Model):
     )
 
     report_name = models.CharField(max_length=255)
-    file = models.FileField(upload_to="reports/")
+
+    file = models.FileField(
+        upload_to="reports/",
+        storage=RAW_FILE_STORAGE,
+    )
+
     content = models.TextField(blank=True)
 
     status = models.CharField(
@@ -61,13 +74,19 @@ class ReportVersion(models.Model):
         related_name="versions",
     )
 
-    file = models.FileField(upload_to="report_versions/")
+    file = models.FileField(
+        upload_to="report_versions/",
+        storage=RAW_FILE_STORAGE,
+    )
+
     version_number = models.PositiveIntegerField()
+
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
     )
+
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

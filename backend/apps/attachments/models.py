@@ -1,6 +1,14 @@
- 
+
 from django.conf import settings
+from django.core.files.storage import default_storage
 from django.db import models
+
+
+if settings.CLOUDINARY_ENABLED:
+    from cloudinary_storage.storage import RawMediaCloudinaryStorage
+    RAW_FILE_STORAGE = RawMediaCloudinaryStorage()
+else:
+    RAW_FILE_STORAGE = default_storage
 
 
 class Attachment(models.Model):
@@ -58,7 +66,8 @@ class Attachment(models.Model):
 
     attachment_letter = models.FileField(
         upload_to='attachment_letters/',
-        blank=True
+        blank=True,
+        storage=RAW_FILE_STORAGE
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
