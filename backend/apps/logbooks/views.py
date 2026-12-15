@@ -42,9 +42,27 @@ class LogbookViewSet(viewsets.ModelViewSet):
         serializer.save(student=self.request.user)
 
     def perform_update(self, serializer):
-        if self.request.user.role == 'student':
+        user = self.request.user
+        entry = self.get_object()
+
+        if user.role == 'student':
+            if entry.student_id != user.id:
+                raise PermissionDenied(
+                    'You can only edit your own entries.'
+                )
+
+            if entry.approval_status != 'Pending':
+                raise PermissionDenied(
+                    'Only pending entries can be edited.'
+                )
+
+        elif user.role == 'supervisor':
+            # Supervisors can review entries assigned to them.
+            pass
+
+        elif not (user.is_staff or user.role == 'admin'):
             raise PermissionDenied(
-                'Students cannot review submitted entries.'
+                'You do not have permission to edit this entry.'
             )
 
         serializer.save()

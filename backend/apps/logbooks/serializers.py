@@ -49,21 +49,28 @@ class LogbookSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         user = getattr(request, "user", None)
 
-        if user and user.is_authenticated and getattr(user, "role", None) == "supervisor":
-            editable_fields = {
-                "approval_status",
-                "supervisor_comment",
-            }
+        if user and user.is_authenticated:
+            if getattr(user, "role", None) == "supervisor":
+                editable_fields = {
+                    "approval_status",
+                    "supervisor_comment",
+                }
 
-            for name, field in fields.items():
-                field.read_only = name not in editable_fields
+                for name, field in fields.items():
+                    field.read_only = name not in editable_fields
 
         return fields
 
     def validate_image_uploads(self, uploads):
-        if len(uploads) > 5:
+        existing_count = (
+            self.instance.images.count()
+            if self.instance is not None
+            else 0
+        )
+
+        if existing_count + len(uploads) > 5:
             raise serializers.ValidationError(
-                "Upload a maximum of five images per daily activity."
+                "An activity can have a maximum of five images."
             )
 
         for image in uploads:
@@ -77,6 +84,18 @@ class LogbookSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         uploads = validated_data.pop("image_uploads", [])
         entry = super().create(validated_data)
+
+        for image in uploads:
+            ActivityImage.objects.create(
+                entry=entry,
+                image=image,
+            )
+
+        return entry
+
+    def update(self, instance, validated_data):
+        uploads = validated_data.pop("image_uploads", [])
+        entry = super().update(instance, validated_data)
 
         for image in uploads:
             ActivityImage.objects.create(

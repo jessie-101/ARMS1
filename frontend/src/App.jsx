@@ -169,6 +169,7 @@ function Login() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   async function submit(e) {
@@ -210,14 +211,38 @@ function Login() {
         />
 
         <label className="form-label">Password</label>
-        <input
-          type="password"
-          className="form-control"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
+        <div className="position-relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            className="form-control"
+            style={{ paddingRight: "48px" }}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            className="btn btn-link text-secondary position-absolute top-50 end-0 translate-middle-y"
+            style={{ textDecoration: "none", padding: "8px 12px" }}
+            onClick={() => setShowPassword((visible) => !visible)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            title={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 3L21 21M10.6 10.6a2 2 0 002.8 2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M9.9 5.2A10.8 10.8 0 0112 5c5.2 0 9 5 9 7a9.8 9.8 0 01-3.1 4.2M6.2 6.2C3.9 7.7 3 10.1 3 12c0 2 3.8 7 9 7 1.1 0 2.1-.2 3-.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 12s3.3-7 9-7 9 7 9 7-3.3 7-9 7-9-7-9-7Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
+            )}
+          </button>
+        </div>
 
         <div className="text-end mt-2 mb-3">
           <Link to="/forgot-password" className="small">
@@ -968,19 +993,22 @@ function DailyActivities() {
   const [entries, setEntries] = useState([]);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [editingEntryId, setEditingEntryId] = useState(null);
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState([]);
   const [openWeek, setOpenWeek] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
 
-  const [form, setForm] = useState({
+  const emptyForm = {
     date_submitted: new Date().toISOString().slice(0, 10),
     activity: "",
     skills_gained: "",
     challenges: "",
     remarks: "",
     week_number: "",
-  });
+  };
+
+  const [form, setForm] = useState(emptyForm);
 
   async function load() {
     try {
@@ -1005,6 +1033,36 @@ function DailyActivities() {
     });
   }
 
+  function startEditing(entry) {
+    if ((entry.approval_status || "Pending") !== "Pending") {
+      setMessage("Only pending entries can be edited.");
+      return;
+    }
+
+    setEditingEntryId(entry.id);
+    setForm({
+      date_submitted: entry.date_submitted || "",
+      activity: entry.activity || "",
+      skills_gained: entry.skills_gained || "",
+      challenges: entry.challenges || "",
+      remarks: entry.remarks || "",
+      week_number: entry.week_number ?? "",
+    });
+    setFiles([]);
+    setMessage("You are editing the selected pending entry.");
+    document.getElementById("logbook-form")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
+  function cancelEditing() {
+    setEditingEntryId(null);
+    setForm(emptyForm);
+    setFiles([]);
+    setMessage("Editing cancelled.");
+  }
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -1014,36 +1072,35 @@ function DailyActivities() {
       const data = new FormData();
 
       Object.entries(form).forEach(([key, value]) => {
-        if (value !== "") data.append(key, value);
+        if (value !== "" && value !== null && value !== undefined) {
+          data.append(key, value);
+        }
       });
 
       Array.from(files).forEach((file) => {
         data.append("image_uploads", file);
       });
 
-      await api.post("/logbooks/", data);
+      if (editingEntryId !== null) {
+        await api.patch(`/logbooks/${editingEntryId}/`, data);
+        setMessage("Logbook entry updated successfully.");
+      } else {
+        await api.post("/logbooks/", data);
+        setMessage("Daily activity submitted successfully.");
+      }
 
       const submittedWeek = Number(form.week_number);
-
-      setForm({
-        date_submitted: new Date().toISOString().slice(0, 10),
-        activity: "",
-        skills_gained: "",
-        challenges: "",
-        remarks: "",
-        week_number: "",
-      });
-
+      setForm(emptyForm);
       setFiles([]);
-      setOpenWeek(submittedWeek);
-      setMessage("Daily activity submitted successfully.");
-
+      setEditingEntryId(null);
+      if (submittedWeek) setOpenWeek(submittedWeek);
       await load();
     } catch (err) {
+      const errorData = err.response?.data;
       setMessage(
-        JSON.stringify(
-          err.response?.data || "Could not submit activity.",
-        ),
+        typeof errorData === "string"
+          ? errorData
+          : JSON.stringify(errorData || "Could not save the logbook entry."),
       );
     } finally {
       setBusy(false);
@@ -1109,7 +1166,21 @@ function DailyActivities() {
         Record your daily attachment activities and acquired skills.
       </p>
 
-      <form onSubmit={submit}>
+      <form id="logbook-form" onSubmit={submit}>
+        {editingEntryId !== null && (
+          <div className="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>Editing logbook entry #{editingEntryId}</span>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={cancelEditing}
+              disabled={busy}
+            >
+              Cancel editing
+            </button>
+          </div>
+        )}
+
         <div className="row g-3">
           <div className="col-md-6">
             <label className="form-label">Activity date</label>
@@ -1203,18 +1274,35 @@ function DailyActivities() {
               }
             />
             <small className="text-muted">
-              {files.length} image(s) selected. Maximum 5 images, 5 MB each.
+              {files.length} new image(s) selected. Maximum 5 images per entry, 5 MB each. Existing images will be kept.
             </small>
           </div>
         </div>
 
-        <button
-          type="submit"
-          className="btn btn-primary mt-3"
-          disabled={busy}
-        >
-          {busy ? "Submitting..." : "Submit logbook entry"}
-        </button>
+        <div className="d-flex flex-wrap gap-2 mt-3">
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={busy}
+          >
+            {busy
+              ? "Saving..."
+              : editingEntryId !== null
+                ? "Save Changes"
+                : "Submit logbook entry"}
+          </button>
+
+          {editingEntryId !== null && (
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={cancelEditing}
+              disabled={busy}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
 
       {message && (
@@ -1383,11 +1471,18 @@ function DailyActivities() {
                           </div>
 
                           {isPending && (
-                            <div className="mt-3 text-end">
+                            <div className="mt-3 d-flex justify-content-end gap-2 flex-wrap">
+                              <button
+                                type="button"
+                                className="btn btn-outline-primary btn-sm"
+                                onClick={() => startEditing(entry)}
+                              >
+                                Edit Entry
+                              </button>
                               <button
                                 type="button"
                                 className="btn btn-outline-danger btn-sm"
-                                disabled={deleting === entry.id}
+                                disabled={deleting === entry.id || busy}
                                 onClick={() => deleteEntry(entry)}
                               >
                                 {deleting === entry.id

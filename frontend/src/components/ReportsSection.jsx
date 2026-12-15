@@ -21,6 +21,7 @@ export default function ReportsSection() {
   const [previewLoading, setPreviewLoading] = useState(false);
 
   const isSupervisor = user?.role === "supervisor";
+
   const isAdmin = [
     "admin",
     "university_admin",
@@ -33,6 +34,7 @@ export default function ReportsSection() {
       setError("");
 
       const response = await api.get("/reports/");
+
       const data = Array.isArray(response.data)
         ? response.data
         : response.data.results || [];
@@ -93,7 +95,9 @@ export default function ReportsSection() {
 
       if (report) {
         await api.put(`/reports/${report.id}/`, formData);
-        setSuccess("Your new report file has been submitted successfully.");
+        setSuccess(
+          "Your new report file has been submitted successfully."
+        );
       } else {
         await api.post("/reports/", formData);
         setSuccess("Your attachment report has been submitted.");
@@ -102,6 +106,7 @@ export default function ReportsSection() {
       closePreview();
       setFile(null);
       setEditing(false);
+
       await loadReports();
     } catch (err) {
       setError(
@@ -118,7 +123,9 @@ export default function ReportsSection() {
       nextStatus === "Corrections required" &&
       !comment.trim()
     ) {
-      setError("Enter the corrections required before returning the report.");
+      setError(
+        "Enter the corrections required before returning the report."
+      );
       return;
     }
 
@@ -134,6 +141,7 @@ export default function ReportsSection() {
 
       setComment("");
       setSuccess("Report review saved successfully.");
+
       await loadReports();
     } catch (err) {
       setError(
@@ -176,7 +184,9 @@ export default function ReportsSection() {
       setPreviewUrl(objectUrl);
       setPreviewId(item.id);
     } catch {
-      setError("Unable to open the report. Please check file access.");
+      setError(
+        "Unable to open the report. Please check file access."
+      );
     } finally {
       setPreviewLoading(false);
     }
@@ -193,6 +203,7 @@ export default function ReportsSection() {
 
       link.href = objectUrl;
       link.download = name || "attachment-report.pdf";
+
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -204,15 +215,30 @@ export default function ReportsSection() {
   };
 
   const statusStyle = (value) => {
-    const styles = {
-      Submitted: { background: "#e8f1ff", color: "#2457a6" },
-      "Under review": { background: "#fff4dc", color: "#946200" },
-      "Corrections required": { background: "#fdebea", color: "#b42318" },
-      Resubmitted: { background: "#e8f1ff", color: "#2457a6" },
-      Approved: { background: "#e7f5ec", color: "#187442" },
+    const statusStyles = {
+      Submitted: {
+        background: "#e8f1ff",
+        color: "#2457a6",
+      },
+      "Under review": {
+        background: "#fff4dc",
+        color: "#946200",
+      },
+      "Corrections required": {
+        background: "#fdebea",
+        color: "#b42318",
+      },
+      Resubmitted: {
+        background: "#e8f1ff",
+        color: "#2457a6",
+      },
+      Approved: {
+        background: "#e7f5ec",
+        color: "#187442",
+      },
     };
 
-    return styles[value] || {
+    return statusStyles[value] || {
       background: "#f1f3f5",
       color: "#495057",
     };
@@ -288,26 +314,32 @@ export default function ReportsSection() {
     },
   };
 
-  const ReportCard = ({ item }) => (
-    <div style={styles.card}>
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "12px",
-      }}>
+  // Render each report directly instead of creating a nested
+  // React component. This keeps file selection stable on updates.
+  const renderReportCard = (item) => (
+    <div key={item.id} style={styles.card}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "12px",
+        }}
+      >
         <h3 style={{ color: "#173b63", margin: 0 }}>
           {item.report_name}
         </h3>
 
-        <span style={{
-          ...statusStyle(item.status),
-          padding: "6px 11px",
-          borderRadius: "4px",
-          fontSize: "13px",
-          fontWeight: 600,
-        }}>
+        <span
+          style={{
+            ...statusStyle(item.status),
+            padding: "6px 11px",
+            borderRadius: "4px",
+            fontSize: "13px",
+            fontWeight: 600,
+          }}
+        >
           {item.status}
         </span>
       </div>
@@ -317,12 +349,14 @@ export default function ReportsSection() {
       </p>
 
       {item.supervisor_comment && (
-        <div style={{
-          background: "#f5f7fa",
-          padding: "12px",
-          borderLeft: "3px solid #c49a45",
-          margin: "15px 0",
-        }}>
+        <div
+          style={{
+            background: "#f5f7fa",
+            padding: "12px",
+            borderLeft: "3px solid #c49a45",
+            margin: "15px 0",
+          }}
+        >
           <strong>Supervisor comments</strong>
           <p>{item.supervisor_comment}</p>
         </div>
@@ -330,13 +364,16 @@ export default function ReportsSection() {
 
       {item.file && (
         <>
-          <div style={{
-            display: "flex",
-            gap: "10px",
-            flexWrap: "wrap",
-            marginTop: "15px",
-          }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+              marginTop: "15px",
+            }}
+          >
             <button
+              type="button"
               style={styles.button}
               onClick={() => viewReport(item)}
               disabled={previewLoading}
@@ -349,52 +386,64 @@ export default function ReportsSection() {
             </button>
 
             <button
+              type="button"
               style={styles.secondary}
               onClick={() =>
-                downloadFile(item.file, `${item.report_name}.pdf`)
+                downloadFile(
+                  item.file,
+                  `${item.report_name}.pdf`
+                )
               }
             >
               Download PDF
             </button>
 
-            {!isSupervisor && !isAdmin && item.status !== "Approved" && (
-              <button
-                style={styles.secondary}
-                onClick={() => {
-                  setEditing(true);
-                  setFile(null);
-                  setError("");
-                  setSuccess("");
-                }}
-              >
-                Edit Report
-              </button>
-            )}
+            {!isSupervisor &&
+              !isAdmin &&
+              item.status !== "Approved" && (
+                <button
+                  type="button"
+                  style={styles.secondary}
+                  onClick={() => {
+                    setEditing(true);
+                    setFile(null);
+                    setError("");
+                    setSuccess("");
+                  }}
+                >
+                  Edit Report
+                </button>
+              )}
           </div>
 
           {previewId === item.id && previewUrl && (
-            <div style={{
-              marginTop: "20px",
-              border: "1px solid #d9e0e8",
-              borderRadius: "6px",
-              overflow: "hidden",
-              background: "#e9edf2",
-            }}>
-              <div style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "12px 15px",
-                background: "#173b63",
-                color: "#fff",
-                gap: "10px",
-                flexWrap: "wrap",
-              }}>
+            <div
+              style={{
+                marginTop: "20px",
+                border: "1px solid #d9e0e8",
+                borderRadius: "6px",
+                overflow: "hidden",
+                background: "#e9edf2",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "12px 15px",
+                  background: "#173b63",
+                  color: "#fff",
+                  gap: "10px",
+                  flexWrap: "wrap",
+                }}
+              >
                 <strong style={{ fontSize: "13px" }}>
                   {item.report_name}
                 </strong>
 
                 <button
+                  type="button"
                   onClick={closePreview}
                   style={{
                     background: "transparent",
@@ -444,27 +493,64 @@ export default function ReportsSection() {
             Select a completely new PDF file to replace your current report.
           </p>
 
-          <label style={styles.label}>Select new PDF report</label>
+          <label style={styles.label}>
+            Select new PDF report
+          </label>
 
-          <input
-            type="file"
-            accept="application/pdf,.pdf"
-            onChange={(e) => setFile(e.target.files[0] || null)}
-            required
-            style={styles.input}
-          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              flexWrap: "wrap",
+              padding: "10px",
+              border: "1px solid #cbd3dc",
+              borderRadius: "5px",
+              background: "#fff",
+              marginBottom: "17px",
+            }}
+          >
+            <label
+              htmlFor="replace-report-file"
+              style={{
+                ...styles.button,
+                display: "inline-block",
+                margin: 0,
+                cursor: "pointer",
+              }}
+            >
+              Choose File
+            </label>
 
-          {file && (
-            <p style={{ fontSize: "14px", color: "#187442" }}>
-              Selected file: {file.name}
-            </p>
-          )}
+            <span
+              style={{
+                fontSize: "14px",
+                color: file ? "#187442" : "#687586",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {file ? file.name : "No file chosen"}
+            </span>
 
-          <div style={{
-            display: "flex",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}>
+            <input
+              id="replace-report-file"
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={(e) =>
+                setFile(e.target.files?.[0] || null)
+              }
+              required
+              style={{ display: "none" }}
+            />
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
             <button
               type="submit"
               style={styles.button}
@@ -511,7 +597,9 @@ export default function ReportsSection() {
 
       {isSupervisor && (
         <div style={{ marginTop: "22px" }}>
-          <label style={styles.label}>Review comments</label>
+          <label style={styles.label}>
+            Review comments
+          </label>
 
           <textarea
             value={comment}
@@ -521,34 +609,45 @@ export default function ReportsSection() {
             placeholder="Enter feedback or corrections required..."
           />
 
-          <div style={{
-            display: "flex",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
             <button
+              type="button"
               style={styles.secondary}
               disabled={saving}
-              onClick={() => reviewReport(item, "Under review")}
+              onClick={() =>
+                reviewReport(item, "Under review")
+              }
             >
               Under review
             </button>
 
             <button
+              type="button"
               style={{
                 ...styles.secondary,
                 color: "#a61b1b",
               }}
               disabled={saving}
-              onClick={() => reviewReport(item, "Corrections required")}
+              onClick={() =>
+                reviewReport(item, "Corrections required")
+              }
             >
               Request corrections
             </button>
 
             <button
+              type="button"
               style={styles.button}
               disabled={saving}
-              onClick={() => reviewReport(item, "Approved")}
+              onClick={() =>
+                reviewReport(item, "Approved")
+              }
             >
               Approve report
             </button>
@@ -574,16 +673,26 @@ export default function ReportsSection() {
         Submit, track and review final industrial attachment reports.
       </p>
 
-      {error && <div style={styles.error}>{error}</div>}
-      {success && <div style={styles.success}>{success}</div>}
+      {error && (
+        <div style={styles.error}>{error}</div>
+      )}
+
+      {success && (
+        <div style={styles.success}>{success}</div>
+      )}
 
       {!isSupervisor && !isAdmin && (
         <>
-          {report && <ReportCard item={report} />}
+          {report && renderReportCard(report)}
 
           {!report && (
             <div style={styles.card}>
-              <h3 style={{ color: "#173b63", marginTop: 0 }}>
+              <h3
+                style={{
+                  color: "#173b63",
+                  marginTop: 0,
+                }}
+              >
                 Submit Final Report
               </h3>
 
@@ -593,21 +702,29 @@ export default function ReportsSection() {
               </p>
 
               <form onSubmit={uploadReport}>
-                <label style={styles.label}>Report title</label>
+                <label style={styles.label}>
+                  Report title
+                </label>
 
                 <input
                   value={reportName}
-                  onChange={(e) => setReportName(e.target.value)}
+                  onChange={(e) =>
+                    setReportName(e.target.value)
+                  }
                   required
                   style={styles.input}
                 />
 
-                <label style={styles.label}>PDF document</label>
+                <label style={styles.label}>
+                  PDF document
+                </label>
 
                 <input
                   type="file"
                   accept="application/pdf,.pdf"
-                  onChange={(e) => setFile(e.target.files[0] || null)}
+                  onChange={(e) =>
+                    setFile(e.target.files?.[0] || null)
+                  }
                   required
                   style={styles.input}
                 />
@@ -615,7 +732,7 @@ export default function ReportsSection() {
                 <button
                   type="submit"
                   style={styles.button}
-                  disabled={saving}
+                  disabled={saving || !file}
                 >
                   {saving ? "Submitting..." : "Submit report"}
                 </button>
@@ -633,9 +750,7 @@ export default function ReportsSection() {
 
       {(isSupervisor || isAdmin) && (
         reports.length ? (
-          reports.map((item) => (
-            <ReportCard key={item.id} item={item} />
-          ))
+          reports.map((item) => renderReportCard(item))
         ) : (
           <div style={styles.card}>
             No attachment reports have been submitted yet.
