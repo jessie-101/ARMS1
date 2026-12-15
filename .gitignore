@@ -1,0 +1,30 @@
+
+# Environment variables and secrets
+.env*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Database files
+*.sqlite3
+*.db
+
+# Node.js
+node_modules/
+dist/
+
+# Django generated files
+staticfiles/
+media/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1337 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* =====================================================
+   1. GLOBAL SETTINGS
+===================================================== */
+
+:root {
+    font-family: 'Inter', sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+
+    --arms-navy: #102a43;
+    --arms-dark: #081b2d;
+    --arms-blue: #183f5f;
+    --arms-blue-light: #eaf1f7;
+    --arms-gold: #d5a43b;
+    --arms-gold-dark: #b18425;
+
+    --arms-background: #f4f6fa;
+    --arms-white: #ffffff;
+    --arms-border: #e1e7ee;
+    --arms-border-dark: #cbd5df;
+    --arms-muted: #718096;
+    --arms-text: #263445;
+
+    --arms-success: #198754;
+    --arms-warning: #d49b24;
+    --arms-danger: #dc3545;
+
+    --arms-radius: 10px;
+    --arms-radius-lg: 14px;
+
+    --arms-shadow: 0 3px 12px rgba(16, 42, 67, 0.06);
+    --arms-shadow-hover: 0 8px 24px rgba(16, 42, 67, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--arms-background);
+    color: var(--arms-text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--arms-blue);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--arms-gold-dark);
+}
+
+img {
+    max-width: 100%;
+}
+
+hr {
+    border-color: var(--arms-border);
+    opacity: 1;
+}
+
+/* =====================================================
+   2. NAVIGATION BAR
+===================================================== */
+
+.arms-nav {
+    min-height: 68px;
+    padding: 10px 24px;
+    background: var(--arms-navy);
+    border-bottom: 3px solid var(--arms-gold);
+    box-shadow: var(--arms-shadow);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar-brand {
+    color: var(--arms-white) !important;
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.arms-nav .navbar-brand:hover {
+    color: var(--arms-gold) !important;
+}
+
+.arms-nav .btn {
+    border-radius: 7px;
+}
+
+.arms-nav .btn-outline-light:hover {
+    background: var(--arms-gold);
+    border-color: var(--arms-gold);
+    color: var(--arms-navy);
+}
+
+/* =====================================================
+   3. DASHBOARD LAYOUT
+===================================================== */
+
+.dashboard-layout {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100vh - 68px);
+}
+
+.dashboard-content {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+    overflow-x: hidden;
+}
+
+.page-heading {
+    margin-bottom: 8px;
+    color: var(--arms-navy);
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+.page-description {
+    margin-bottom: 0;
+    color: var(--arms-muted);
+    font-size: 0.9rem;
+}
+
+.section-title {
+    margin-bottom: 10px;
+    color: var(--arms-navy);
+    font-size: 1.15rem;
+    font-weight: 750;
+}
+
+.section-subtitle {
+    color: var(--arms-muted);
+    font-size: 0.87rem;
+}
+
+/* =====================================================
+   4. SIDEBAR
+===================================================== */
+
+.arms-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+    min-width: 250px;
+    min-height: calc(100vh - 68px);
+    padding: 26px 16px;
+    background: var(--arms-navy);
+    border-right: 1px solid #24425e;
+    color: var(--arms-white);
+}
+
+.arms-sidebar .eyebrow {
+    margin-bottom: 18px;
+    color: #aebfd0;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    margin-bottom: 7px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #d5dfeb;
+    font-size: 0.87rem;
+    font-weight: 500;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+
+.sidebar-link span {
+    min-width: 22px;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.sidebar-link:hover {
+    border-color: #31516e;
+    background: var(--arms-blue);
+    color: white;
+}
+
+.sidebar-link.active {
+    border-color: #31516e;
+    border-left: 3px solid var(--arms-gold);
+    background: var(--arms-blue);
+    color: white;
+    font-weight: 700;
+}
+
+.arms-sidebar hr {
+    margin: 20px 0;
+    border-color: #718096;
+    opacity: 0.35;
+}
+
+/* =====================================================
+   5. BRANDING
+===================================================== */
+
+.brand-mark {
+    margin-bottom: 8px;
+    color: var(--arms-navy);
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+}
+
+.eyebrow {
+    color: var(--arms-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+/* =====================================================
+   6. CARDS AND PANELS
+===================================================== */
+
+.card {
+    overflow: hidden;
+    border: 1px solid var(--arms-border);
+    border-radius: var(--arms-radius-lg);
+    background: var(--arms-white);
+    box-shadow: var(--arms-shadow);
+}
+
+.card:hover {
+    border-color: var(--arms-border-dark);
+}
+
+.card-header {
+    padding: 17px 22px;
+    border-bottom: 1px solid var(--arms-border);
+    background: #fbfcfe;
+    color: var(--arms-navy);
+    font-weight: 700;
+}
+
+.card-body {
+    padding: 22px;
+}
+
+.stat-card {
+    height: 100%;
+    padding: 22px;
+    border: 1px solid var(--arms-border);
+    border-radius: var(--arms-radius);
+    background: var(--arms-white);
+    box-shadow: var(--arms-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--arms-shadow-hover);
+}
+
+.stat-card h3 {
+    margin-bottom: 7px;
+    color: var(--arms-navy);
+    font-size: 1.9rem;
+    font-weight: 800;
+}
+
+.stat-card h5 {
+    color: var(--arms-navy);
+    font-weight: 700;
+}
+
+.stat-card p {
+    margin-bottom: 0;
+    color: var(--arms-muted);
+    font-size: 0.85rem;
+}
+
+/* =====================================================
+   7. BUTTONS
+===================================================== */
+
+.btn {
+    border-radius: 7px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    border-color: var(--arms-navy);
+    background: var(--arms-navy);
+    color: white;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    border-color: var(--arms-blue);
+    background: var(--arms-blue);
+    color: white;
+}
+
+.btn-outline-primary {
+    border-color: var(--arms-navy);
+    color: var(--arms-navy);
+}
+
+.btn-outline-primary:hover {
+    border-color: var(--arms-navy);
+    background: var(--arms-navy);
+    color: white;
+}
+
+.btn-gold {
+    border-color: var(--arms-gold);
+    background: var(--arms-gold);
+    color: var(--arms-navy);
+    font-weight: 700;
+}
+
+.btn-gold:hover {
+    border-color: var(--arms-gold-dark);
+    background: var(--arms-gold-dark);
+    color: white;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* =====================================================
+   8. FORMS
+===================================================== */
+
+.form-label {
+    margin-bottom: 7px;
+    color: #34475a;
+    font-size: 0.87rem;
+    font-weight: 650;
+}
+
+.form-control,
+.form-select {
+    min-height: 44px;
+    border: 1px solid var(--arms-border-dark);
+    border-radius: 7px;
+    background-color: white;
+    color: var(--arms-text);
+    font-size: 0.9rem;
+}
+
+.form-control:hover,
+.form-select:hover {
+    border-color: #aab9c9;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--arms-gold);
+    box-shadow: 0 0 0 3px rgba(213, 164, 59, 0.15);
+}
+
+.form-control::placeholder {
+    color: #a0acb9;
+}
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-text {
+    color: var(--arms-muted);
+    font-size: 0.78rem;
+}
+
+input[type="file"].form-control {
+    padding: 9px 12px;
+}
+
+/* =====================================================
+   9. TABLES
+===================================================== */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--arms-border);
+    border-radius: 9px;
+}
+
+.table {
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    vertical-align: middle;
+}
+
+.table thead th {
+    padding: 15px;
+    border-bottom: 1px solid var(--arms-border-dark);
+    background: #f4f6fa;
+    color: #536579;
+    font-size: 0.76rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #edf0f4;
+    color: #405166;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background: #fafbfd;
+}
+
+/* =====================================================
+   10. STATUS BADGES
+===================================================== */
+
+.badge {
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.status-pending {
+    border-color: #f2dfaa;
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-approved,
+.status-paid {
+    border-color: #b9dfc9;
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-rejected,
+.status-failed {
+    border-color: #efc2c6;
+    background: #f8d7da;
+    color: #842029;
+}
+
+.status-under-review {
+    border-color: #b6d4fe;
+    background: #cfe2ff;
+    color: #084298;
+}
+
+/* =====================================================
+   11. ALERTS
+===================================================== */
+
+.alert {
+    padding: 13px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 0.87rem;
+}
+
+.alert-success {
+    border-color: #c8e9d5;
+    background: #e7f5ed;
+    color: #176b3a;
+}
+
+.alert-danger {
+    border-color: #f4c7c7;
+    background: #fce8e8;
+    color: #9c2525;
+}
+
+.alert-warning {
+    border-color: #f2dfaa;
+    background: #fff7df;
+    color: #856404;
+}
+
+.alert-info {
+    border-color: #cbdff1;
+    background: #eaf3fb;
+    color: #245477;
+}
+
+/* =====================================================
+   12. UNIVERSITY SELECTION LANDING PAGE
+===================================================== */
+
+.landing-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 55px 20px;
+    background:
+        radial-gradient(circle at 10% 15%, rgba(213, 164, 59, 0.16), transparent 30%),
+        linear-gradient(135deg, #081b2d 0%, #102a43 55%, #183f5f 100%);
+}
+
+.landing-card {
+    position: relative;
+    width: min(100%, 650px);
+    padding: 42px;
+    border: 1px solid rgba(213, 164, 59, 0.45);
+    border-top: 5px solid var(--arms-gold);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 22px 65px rgba(0, 0, 0, 0.28);
+}
+
+.landing-card .brand-mark {
+    margin-bottom: 4px;
+    color: var(--arms-navy);
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+}
+
+.landing-card .eyebrow {
+    margin-bottom: 22px;
+    color: var(--arms-gold-dark);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+}
+
+.landing-card h1 {
+    margin-bottom: 12px;
+    color: var(--arms-navy);
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.landing-card > p.text-secondary {
+    margin-bottom: 25px;
+    color: #64748b !important;
+    font-size: 0.95rem;
+}
+
+.landing-card .form-label {
+    margin-bottom: 8px;
+    color: var(--arms-navy);
+    font-weight: 700;
+}
+
+.landing-card .form-control,
+.landing-card .form-select {
+    min-height: 48px;
+    border: 1px solid var(--arms-border-dark);
+    border-radius: 8px;
+    background-color: white;
+}
+
+.landing-card .form-control:focus,
+.landing-card .form-select:focus {
+    border-color: var(--arms-gold);
+    box-shadow: 0 0 0 3px rgba(213, 164, 59, 0.16);
+}
+
+.landing-card .btn-primary {
+    min-height: 49px;
+    border: 1px solid var(--arms-navy);
+    border-radius: 8px;
+    background: var(--arms-navy);
+    color: white;
+    font-weight: 700;
+}
+
+.landing-card .btn-primary:hover {
+    border-color: var(--arms-gold);
+    background: var(--arms-blue);
+}
+
+.landing-card a {
+    color: var(--arms-blue);
+    font-weight: 650;
+}
+
+.landing-card a:hover {
+    color: var(--arms-gold-dark);
+}
+
+/* =====================================================
+   13. LOGIN AND REGISTRATION
+===================================================== */
+
+.auth-wrap {
+    display: grid;
+    min-height: 100vh;
+    padding: 30px 20px;
+    place-items: center;
+    background:
+        radial-gradient(circle at 10% 15%, rgba(213, 164, 59, 0.12), transparent 30%),
+        linear-gradient(135deg, #081b2d, #183f5f);
+}
+
+.auth-card {
+    width: min(100%, 560px);
+    padding: 34px;
+    border: 1px solid var(--arms-border);
+    border-top: 5px solid var(--arms-gold);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.2);
+}
+
+.auth-card h2 {
+    color: var(--arms-navy);
+    font-weight: 800;
+}
+
+.auth-card > a {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.auth-card .form-label {
+    margin-top: 5px;
+}
+
+.auth-card .btn {
+    min-height: 45px;
+}
+
+.auth-card .row {
+    margin-top: 12px;
+}
+
+.auth-card .row .form-label {
+    margin-top: 0;
+}
+
+/* =====================================================
+   14. LOGBOOK AND ATTACHMENT ENTRIES
+===================================================== */
+
+.activity-thumb {
+    width: 58px;
+    height: 58px;
+    border: 1px solid var(--arms-border);
+    border-radius: 8px;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.activity-thumb:hover {
+    transform: scale(1.08);
+}
+
+.logbook-entry {
+    margin-bottom: 12px;
+    padding: 18px;
+    border: 1px solid var(--arms-border);
+    border-radius: 9px;
+    background: white;
+}
+
+.logbook-entry h5 {
+    color: var(--arms-navy);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.logbook-entry p {
+    color: #596b7d;
+    font-size: 0.87rem;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   15. PAYMENT SECTION
+===================================================== */
+
+.fee-amount {
+    margin: 18px 0;
+    color: var(--arms-navy);
+    font-size: 2.2rem;
+    font-weight: 850;
+}
+
+.payment-card {
+    padding: 20px;
+    border: 1px solid var(--arms-border);
+    border-radius: 10px;
+    background: #fbfcfe;
+}
+
+.payment-card h4 {
+    color: var(--arms-navy);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.payment-reference {
+    color: var(--arms-muted);
+    font-size: 0.8rem;
+}
+
+/* =====================================================
+   16. PROFILE SECTION
+===================================================== */
+
+.profile-field {
+    margin-bottom: 18px;
+}
+
+.profile-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--arms-muted);
+    font-size: 0.77rem;
+    font-weight: 700;
+}
+
+.profile-field p {
+    margin-bottom: 0;
+    color: var(--arms-navy);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* =====================================================
+   17. NOTIFICATIONS
+===================================================== */
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 17px;
+    border-bottom: 1px solid var(--arms-border);
+}
+
+.notification-item:last-child {
+    border-bottom: 0;
+}
+
+.notification-item h5 {
+    color: var(--arms-navy);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.notification-item p {
+    margin-bottom: 4px;
+    color: var(--arms-muted);
+    font-size: 0.83rem;
+}
+
+/* =====================================================
+   18. EMPTY AND LOADING STATES
+===================================================== */
+
+.empty-state {
+    padding: 45px 20px;
+    color: var(--arms-muted);
+    text-align: center;
+}
+
+.empty-state h4 {
+    margin-bottom: 10px;
+    color: var(--arms-navy);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.empty-state p {
+    margin-bottom: 0;
+    font-size: 0.86rem;
+}
+
+.loading-text {
+    padding: 25px;
+    color: var(--arms-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* =====================================================
+   19. FOOTER
+===================================================== */
+
+.arms-footer {
+    padding: 20px;
+    border-top: 1px solid var(--arms-border);
+    background: white;
+    color: var(--arms-muted);
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+/* =====================================================
+   20. SCROLLBAR
+===================================================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #edf0f4;
+}
+
+::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #b7c2cf;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #8293a6;
+}
+
+/* =====================================================
+   21. ACCESSIBILITY
+===================================================== */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(213, 164, 59, 0.55);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: #dce8f2;
+    color: var(--arms-navy);
+}
+
+/* =====================================================
+   22. RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 992px) {
+    .arms-sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .dashboard-content {
+        padding: 24px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .arms-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 14px;
+        border-right: 0;
+        border-bottom: 1px solid #24425e;
+    }
+
+    .arms-sidebar .eyebrow {
+        margin-bottom: 10px;
+    }
+
+    .sidebar-link {
+        flex: 1 1 145px;
+        width: auto;
+        margin-bottom: 0;
+        padding: 10px;
+        font-size: 0.8rem;
+    }
+
+    .dashboard-content {
+        padding: 20px 15px;
+    }
+
+    .page-heading {
+        font-size: 1.5rem;
+    }
+
+    .auth-card,
+    .landing-card {
+        padding: 24px;
+    }
+
+    .arms-nav {
+        padding: 10px 14px;
+    }
+
+    .fee-amount {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-content {
+        padding: 14px 10px;
+    }
+
+    .arms-sidebar {
+        align-items: stretch;
+    }
+
+    .sidebar-link {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    .auth-wrap,
+    .landing-wrap {
+        padding: 15px;
+    }
+
+    .auth-card,
+    .landing-card {
+        padding: 20px;
+    }
+
+    .brand-mark {
+        font-size: 1.8rem;
+    }
+
+    .landing-card .brand-mark {
+        font-size: 2.3rem;
+    }
+
+    .landing-card h1 {
+        font-size: 1.65rem;
+    }
+
+    .page-heading {
+        font-size: 1.35rem;
+    }
+
+    .section-title {
+        font-size: 1.05rem;
+    }
+
+    .fee-amount {
+        font-size: 1.6rem;
+    }
+
+    .table {
+        font-size: 0.78rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding: 10px;
+    }
+}
+
+/* =====================================================
+   23. REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+/* Clickable student dashboard cards */
+
+.dashboard-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 210px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #dce3eb;
+    border-top: 3px solid #d5a43b;
+    border-radius: 8px;
+    color: #263445;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+.dashboard-action-card:hover {
+    border-color: #d5a43b;
+    box-shadow: 0 5px 16px rgba(16, 42, 67, 0.10);
+    transform: translateY(-2px);
+}
+
+.dashboard-action-card:focus-visible {
+    outline: 3px solid rgba(213, 164, 59, 0.45);
+    outline-offset: 3px;
+}
+
+.dashboard-card-number {
+    color: #b18425;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.dashboard-card-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.dashboard-card-link {
+    color: #183f5f;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: auto;
+}y
+
+/* =====================================================
+   STUDENT INFORMATION PANEL
+===================================================== */
+
+.student-information-card {
+    background: #ffffff;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    padding: 28px;
+    box-shadow: 0 3px 12px rgba(16, 42, 67, 0.05);
+}
+
+.student-information-card .section-title {
+    color: #102a43;
+    font-size: 19px;
+    font-weight: 700;
+    padding-bottom: 17px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e5eaf0;
+}
+
+.student-information-card .row {
+    row-gap: 18px;
+}
+
+.student-information-card .col-md-6 {
+    padding: 16px 18px;
+    background: #f8fafc;
+    border: 1px solid #e5eaf0;
+    border-radius: 6px;
+}
+
+.student-information-card strong {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+}
+
+.student-information-card p {
+    color: #183f5f;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+    .student-information-card {
+        padding: 18px;
+    }
+
+    .student-information-card .col-md-6 {
+        padding: 14px;
+    }
+}
+
+/* =====================================================
+   24. DATA SECTIONS
+===================================================== */
+
+.dashboard-content > .card {
+    border: 1px solid var(--arms-border);
+    border-radius: 10px;
+    box-shadow: var(--arms-shadow);
+}
+
+.dashboard-content > .card > .section-title {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--arms-border);
+    margin-bottom: 14px;
+}
+
+.dashboard-content > .card > p.text-secondary {
+    line-height: 1.7;
+}
+
+/* =====================================================
+   25. ATTACHMENT AND EVALUATION TABLES
+===================================================== */
+
+.table-responsive {
+    margin-top: 16px;
+    background: #ffffff;
+}
+
+.table thead th {
+    background: #edf2f7;
+    color: var(--arms-navy);
+    font-size: 0.74rem;
+}
+
+.table tbody td {
+    min-height: 48px;
+}
+
+.table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+/* =====================================================
+   26. LOGBOOK FORM IMPROVEMENTS
+===================================================== */
+
+.card form .form-control,
+.card form .form-select {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card form textarea {
+    line-height: 1.6;
+}
+
+.card form .btn-primary {
+    min-height: 43px;
+    padding: 9px 20px;
+}
+
+.card > hr {
+    margin: 26px 0;
+    border-color: var(--arms-border);
+}
+
+/* =====================================================
+   27. NOTIFICATION AND EMPTY STATES
+===================================================== */
+
+.notification-item {
+    margin-bottom: 0;
+    background: #ffffff;
+    transition: background 0.2s ease;
+}
+
+.notification-item:hover {
+    background: #f8fafc;
+}
+
+.empty-state {
+    margin-top: 12px;
+    border: 1px dashed var(--arms-border-dark);
+    border-radius: 8px;
+    background: #fbfcfe;
+}
+
+/* =====================================================
+   28. PROFILE PRESENTATION
+===================================================== */
+
+.profile-field {
+    padding: 14px;
+    border: 1px solid var(--arms-border);
+    border-radius: 7px;
+    background: #f8fafc;
+}
+
+.student-information-card {
+    margin-top: 4px;
+}
+
+.student-information-card .col-md-6 {
+    min-width: 0;
+}
+
+/* =====================================================
+   29. PAYMENT PRESENTATION
+===================================================== */
+
+.fee-amount {
+    padding: 18px 20px;
+    border: 1px solid #e8d7ae;
+    border-left: 4px solid var(--arms-gold);
+    border-radius: 7px;
+    background: #fffcf5;
+}
+
+/* =====================================================
+   30. CLICKABLE CARD REFINEMENTS
+===================================================== */
+
+.dashboard-action-card {
+    appearance: none;
+    text-align: left;
+}
+
+.dashboard-action-card .section-title {
+    margin-bottom: 10px;
+}
+
+.dashboard-action-card:hover .dashboard-card-link {
+    color: var(--arms-gold-dark);
+}
+
+/* =====================================================
+   31. RESPONSIVE SIDEBAR AND TABLES
+===================================================== */
+
+@media (max-width: 768px) {
+    .arms-sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .arms-sidebar .eyebrow,
+    .arms-sidebar hr,
+    .arms-sidebar > .small {
+        width: 100%;
+    }
+
+    .sidebar-link {
+        flex: 1 1 145px;
+        justify-content: flex-start;
+    }
+
+    .dashboard-action-card {
+        min-height: 190px;
+    }
+
+    .student-information-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .arms-nav .small {
+        font-size: 0.7rem;
+    }
+
+    .dashboard-action-card {
+        min-height: 175px;
+    }
+
+    .dashboard-content > .card {
+        padding: 18px !important;
+    }
+
+    .table-responsive {
+        border-radius: 6px;
+    }
+
+    .student-information-card .col-md-6 {
+        padding: 13px;
+    }
+}
+
+/* Daily Logbook File Upload */
+
+input[type="file"] {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid var(--arms-border);
+    border-radius: 6px;
+    background: #ffffff;
+    color: #526174;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 14px;
+    padding: 9px 16px;
+    border: 1px solid #183f5f;
+    border-radius: 5px;
+    background: #183f5f;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: #245675;
+}
