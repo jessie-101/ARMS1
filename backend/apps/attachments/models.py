@@ -4,7 +4,9 @@ from django.core.files.storage import default_storage
 from django.db import models
 
 
-if settings.CLOUDINARY_ENABLED:
+if settings.SUPABASE_STORAGE_ENABLED:
+    RAW_FILE_STORAGE = default_storage
+elif settings.CLOUDINARY_ENABLED:
     from cloudinary_storage.storage import RawMediaCloudinaryStorage
     RAW_FILE_STORAGE = RawMediaCloudinaryStorage()
 else:

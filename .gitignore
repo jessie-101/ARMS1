@@ -28,3 +28,7 @@ media/
 .idea/
 .DS_Store
 Thumbs.db
+# ARMS migration and database backups
+/BACKUPS/
+arms_data_backup.json
+*.backup

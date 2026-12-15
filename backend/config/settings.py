@@ -42,7 +42,7 @@ if RENDER_EXTERNAL_HOSTNAME:
 
 
 # --------------------------------------------------
-# CLOUDINARY CONFIGURATION
+# CLOUDINARY CONFIGURATION (FALLBACK)
 # --------------------------------------------------
 
 CLOUDINARY_CLOUD_NAME = os.getenv('CLOUDINARY_CLOUD_NAME', '')
@@ -61,6 +61,36 @@ if CLOUDINARY_ENABLED:
         'API_KEY': CLOUDINARY_API_KEY,
         'API_SECRET': CLOUDINARY_API_SECRET,
     }
+
+
+# --------------------------------------------------
+# SUPABASE STORAGE CONFIGURATION
+# --------------------------------------------------
+
+SUPABASE_STORAGE_ENABLED = (
+    os.getenv('SUPABASE_STORAGE_ENABLED', 'False').lower() == 'true'
+)
+
+SUPABASE_URL = os.getenv('SUPABASE_URL', '').rstrip('/')
+SUPABASE_STORAGE_BUCKET = os.getenv(
+    'SUPABASE_STORAGE_BUCKET',
+    'arms-media'
+)
+SUPABASE_SERVICE_ROLE_KEY = os.getenv(
+    'SUPABASE_SERVICE_ROLE_KEY',
+    ''
+)
+
+if SUPABASE_STORAGE_ENABLED:
+    if not all([
+        SUPABASE_URL,
+        SUPABASE_STORAGE_BUCKET,
+        SUPABASE_SERVICE_ROLE_KEY,
+    ]):
+        raise ValueError(
+            'Supabase Storage is enabled, but one or more required '
+            'environment variables are missing.'
+        )
 
 
 # --------------------------------------------------
@@ -219,7 +249,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-if CLOUDINARY_ENABLED:
+if SUPABASE_STORAGE_ENABLED:
+    DEFAULT_MEDIA_STORAGE = 'config.supabase_storage.SupabaseStorage'
+elif CLOUDINARY_ENABLED:
     DEFAULT_MEDIA_STORAGE = (
         'cloudinary_storage.storage.MediaCloudinaryStorage'
     )
