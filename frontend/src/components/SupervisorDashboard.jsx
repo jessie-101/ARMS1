@@ -35,11 +35,7 @@ function StatusBadge({ status }) {
         ? "supervisor-status-danger"
         : "supervisor-status-pending";
 
-  return (
-    <span className={`supervisor-status ${className}`}>
-      {value}
-    </span>
-  );
+  return <span className={`supervisor-status ${className}`}>{value}</span>;
 }
 
 export default function SupervisorDashboard() {
@@ -145,48 +141,47 @@ export default function SupervisorDashboard() {
     setError("");
   }
 
-  
-async function saveComment() {
-  if (!selectedEntry) return;
+  async function saveComment() {
+    if (!selectedEntry) return;
 
-  setReviewing(true);
-  setError("");
-  setSuccess("");
+    setReviewing(true);
+    setError("");
+    setSuccess("");
 
-  try {
-    await api.patch(`/logbooks/${selectedEntry.id}/`, {
-      supervisor_comment: supervisorComment,
-    });
+    try {
+      await api.patch(`/logbooks/${selectedEntry.id}/`, {
+        supervisor_comment: supervisorComment,
+      });
 
-    setSelectedEntry((previous) =>
-      previous
-        ? { ...previous, supervisor_comment: supervisorComment }
-        : previous
-    );
+      setSelectedEntry((previous) =>
+        previous
+          ? { ...previous, supervisor_comment: supervisorComment }
+          : previous,
+      );
 
-    setEntries((previous) =>
-      previous.map((entry) =>
-        entry.id === selectedEntry.id
-          ? { ...entry, supervisor_comment: supervisorComment }
-          : entry
-      )
-    );
+      setEntries((previous) =>
+        previous.map((entry) =>
+          entry.id === selectedEntry.id
+            ? { ...entry, supervisor_comment: supervisorComment }
+            : entry,
+        ),
+      );
 
-    setSuccess(
-      "Comment saved successfully. You can now approve or reject this entry."
-    );
-  } catch (err) {
-    const data = err.response?.data;
+      setSuccess(
+        "Comment saved successfully. You can now approve or reject this entry.",
+      );
+    } catch (err) {
+      const data = err.response?.data;
 
-    setError(
-      data?.detail ||
-        data?.supervisor_comment?.[0] ||
-        "Unable to save the supervisor comment."
-    );
-  } finally {
-    setReviewing(false);
+      setError(
+        data?.detail ||
+          data?.supervisor_comment?.[0] ||
+          "Unable to save the supervisor comment.",
+      );
+    } finally {
+      setReviewing(false);
+    }
   }
-}
 
   async function submitReview(status) {
     if (!selectedEntry) return;
@@ -219,16 +214,50 @@ async function saveComment() {
     }
   }
 
-  function navigate(section) {
+  // The optional filter lets dashboard cards open a section
+  // with the relevant records already selected.
+  function navigate(section, filter = "All") {
     setActiveSection(section);
     setSearch("");
-    setStatusFilter("All");
+    setStatusFilter(filter);
     setSelectedEntry(null);
     setError("");
     setSuccess("");
   }
 
   function renderDashboard() {
+    const dashboardCards = [
+      {
+        title: "Assigned Students",
+        count: attachments.length,
+        description: "Students under your supervision",
+        section: "students",
+        filter: "All",
+      },
+      {
+        title: "Active Attachments",
+        count: activeAttachments.length,
+        description: "Currently ongoing attachments",
+        section: "students",
+        filter: "Active",
+      },
+      {
+        title: "Logbook Entries",
+        count: entries.length,
+        description: "Submitted daily activities",
+        section: "logbooks",
+        filter: "All",
+      },
+      {
+        title: "Pending Reviews",
+        count: pendingEntries.length,
+        description: "Entries awaiting your review",
+        section: "logbooks",
+        filter: "Pending",
+        highlight: true,
+      },
+    ];
+
     return (
       <>
         <div className="supervisor-page-heading">
@@ -240,29 +269,24 @@ async function saveComment() {
         </div>
 
         <div className="supervisor-stat-grid">
-          <div className="supervisor-stat-card">
-            <span>Assigned Students</span>
-            <strong>{attachments.length}</strong>
-            <small>Students under your supervision</small>
-          </div>
-
-          <div className="supervisor-stat-card">
-            <span>Active Attachments</span>
-            <strong>{activeAttachments.length}</strong>
-            <small>Currently ongoing attachments</small>
-          </div>
-
-          <div className="supervisor-stat-card">
-            <span>Logbook Entries</span>
-            <strong>{entries.length}</strong>
-            <small>Submitted daily activities</small>
-          </div>
-
-          <div className="supervisor-stat-card supervisor-stat-highlight">
-            <span>Pending Reviews</span>
-            <strong>{pendingEntries.length}</strong>
-            <small>Entries awaiting your review</small>
-          </div>
+          {dashboardCards.map((card) => (
+            <button
+              type="button"
+              key={card.title}
+              className={`supervisor-stat-card supervisor-stat-action ${
+                card.highlight ? "supervisor-stat-highlight" : ""
+              }`}
+             onClick={() => navigate(card.section, card.filter)}
+              aria-label={`Open ${card.title}`}
+            >
+              <span>{card.title}</span>
+              <strong>{card.count}</strong>
+              <small>{card.description}</small>
+              <span className="supervisor-stat-link">
+                View details <span aria-hidden="true">→</span>
+              </span>
+            </button>
+          ))}
         </div>
 
         <div className="supervisor-content-card">
@@ -301,7 +325,9 @@ async function saveComment() {
                 <tbody>
                   {entries.slice(0, 6).map((entry) => (
                     <tr key={entry.id}>
-                      <td>{entry.student_name || `Student #${entry.student}`}</td>
+                      <td>
+                        {entry.student_name || `Student #${entry.student}`}
+                      </td>
                       <td>{entry.week_number || "—"}</td>
                       <td>
                         <div className="supervisor-activity-cell">
@@ -566,12 +592,12 @@ async function saveComment() {
 
         <nav className="supervisor-nav">
           {[
-  { id: "dashboard", label: "Dashboard" },
-  { id: "students", label: "My Students" },
-  { id: "logbooks", label: "Logbook Entries" },
-  { id: "evaluations", label: "Evaluations" },
-  { id: "reports", label: "Student Reports" },
-].map((item) => (
+            { id: "dashboard", label: "Dashboard" },
+            { id: "students", label: "My Students" },
+            { id: "logbooks", label: "Logbook Entries" },
+            { id: "evaluations", label: "Evaluations" },
+            { id: "reports", label: "Student Reports" },
+          ].map((item) => (
             <button
               key={item.id}
               className={activeSection === item.id ? "active" : ""}
@@ -983,22 +1009,63 @@ async function saveComment() {
           min-height: 132px;
         }
 
-        .supervisor-stat-highlight {
-          border-top-color: #c49a43;
+        .supervisor-stat-action {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          width: 100%;
+          text-align: left;
+          color: inherit;
+          font: inherit;
+          cursor: pointer;
+          transition: border-color .18s ease, box-shadow .18s ease,
+            transform .18s ease;
         }
 
-        .supervisor-stat-card span,
-        .supervisor-stat-card small {
+        .supervisor-stat-action:hover {
+          border-color: #c8d3e0;
+          box-shadow: 0 5px 16px rgba(16, 43, 78, .09);
+          transform: translateY(-2px);
+        }
+
+        .supervisor-stat-action:focus-visible {
+          outline: 3px solid rgba(29, 65, 107, .3);
+          outline-offset: 3px;
+        }
+
+        .supervisor-stat-action > span:first-child,
+        .supervisor-stat-action small {
           display: block;
           color: #788496;
           font-size: 12px;
         }
 
-        .supervisor-stat-card strong {
+        .supervisor-stat-action strong {
           display: block;
           color: #102b4e;
           font-size: 30px;
           margin: 9px 0 4px;
+          position: relative;
+          z-index: 10;
+          pointer-events: auto;
+        }
+
+        .supervisor-stat-link {
+          display: block;
+          margin-top: auto;
+          padding-top: 12px;
+          color: #183c65;
+          font-size: 12px;
+          font-weight: 600;
+        }
+
+        .supervisor-stat-link span {
+          color: #a27b2e;
+          margin-left: 3px;
+        }
+
+        .supervisor-stat-highlight {
+          border-top-color: #c49a43;
         }
 
         .supervisor-content-card {
