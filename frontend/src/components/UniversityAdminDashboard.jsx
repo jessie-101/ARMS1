@@ -265,15 +265,25 @@ export default function UniversityAdminDashboard() {
     );
   }
 
-  function OverviewCard({ title, count, description, onClick }) {
+   function OverviewCard({ title, count, description, onClick }) {
     return (
-      <button
-        type="button"
-        className="card shadow-sm border-0 h-100 w-100 text-start"
+      <div
+        className="card shadow-sm border-0 h-100"
+        role="button"
+        tabIndex={0}
         onClick={onClick}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onClick();
+          }
+        }}
         style={{
           cursor: "pointer",
-          transition: "box-shadow 0.2s ease, transform 0.2s ease",
+          transition: "all 0.2s ease",
+          userSelect: "none",
+          position: "relative",
+          zIndex: 2,
         }}
         onMouseEnter={(event) => {
           event.currentTarget.style.transform = "translateY(-3px)";
@@ -285,17 +295,16 @@ export default function UniversityAdminDashboard() {
           event.currentTarget.style.boxShadow = "";
         }}
       >
-        <span className="card-body">
-          <span className="text-muted d-block mb-2">{title}</span>
-          <span className="fw-bold d-block fs-2">{count}</span>
-          <span className="text-primary small d-block mt-2">
-            {description}
-          </span>
-        </span>
-      </button>
+        <div className="card-body">
+          <div className="text-muted mb-2">{title}</div>
+          <div className="fw-bold fs-2">{count}</div>
+          <div className="text-primary small mt-2">
+            {description} →
+          </div>
+        </div>
+      </div>
     );
   }
-
   return (
     <div className="container-fluid py-4 px-3 px-md-4">
       <div className="d-flex flex-wrap justify-content-between align-items-center mb-4">
