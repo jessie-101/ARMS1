@@ -61,22 +61,29 @@ function StatusBadge({ status }) {
   );
 }
 
-function OverviewCard({ label, value, description, accent }) {
+function OverviewCard({ label, value, description, accent, onClick }) {
   return (
     <div className="col-12 col-sm-6 col-xl-4">
-      <div
-        className="card h-100 border-0"
+      <button
+        type="button"
+        className="card h-100 border-0 w-100 text-start"
+        onClick={onClick}
+        aria-label={`Open ${label}`}
         style={{
           borderRadius: "12px",
           backgroundColor: "#ffffff",
           borderLeft: `4px solid ${accent}`,
           boxShadow: "0 3px 14px rgba(15, 35, 65, 0.07)",
           transition: "transform 0.2s ease, box-shadow 0.2s ease",
+          cursor: "pointer",
+          color: "inherit",
+          font: "inherit",
+          padding: 0,
         }}
         onMouseEnter={(event) => {
           event.currentTarget.style.transform = "translateY(-4px)";
           event.currentTarget.style.boxShadow =
-            "0 8px 22px rgba(15, 35, 65, 0.12)";
+            "0 8px 22px rgba(15, 35, 65, 0.13)";
         }}
         onMouseLeave={(event) => {
           event.currentTarget.style.transform = "translateY(0)";
@@ -84,7 +91,7 @@ function OverviewCard({ label, value, description, accent }) {
             "0 3px 14px rgba(15, 35, 65, 0.07)";
         }}
       >
-        <div className="card-body p-4">
+        <div className="card-body p-4 w-100">
           <p
             className="mb-3 fw-semibold"
             style={{
@@ -116,11 +123,19 @@ function OverviewCard({ label, value, description, accent }) {
             }}
           />
 
-          <p className="small text-secondary mb-0 mt-3">
-            {description}
-          </p>
+          <div className="d-flex justify-content-between align-items-center gap-2 mt-3">
+            <span className="small text-secondary">
+              {description}
+            </span>
+            <span
+              className="small fw-semibold text-nowrap"
+              style={{ color: "#17365d" }}
+            >
+              View details →
+            </span>
+          </div>
         </div>
-      </div>
+      </button>
     </div>
   );
 }
@@ -192,6 +207,14 @@ export default function PlatformAdminDashboard() {
   function clearMessages() {
     setMessage("");
     setError("");
+  }
+
+  function openOverviewSection(section, filter = "") {
+    setActiveTab(section);
+    setEditingInstitution(null);
+    setEditingAdmin(null);
+    setUniversitySearch(filter);
+    clearMessages();
   }
 
   async function registerInstitution(event) {
@@ -504,6 +527,7 @@ export default function PlatformAdminDashboard() {
               value={institutions.length}
               description="Universities registered on the platform"
               accent="#17365d"
+              onClick={() => openOverviewSection("universities")}
             />
 
             <OverviewCard
@@ -511,6 +535,7 @@ export default function PlatformAdminDashboard() {
               value={pending}
               description="Applications awaiting review"
               accent="#d6a63c"
+              onClick={() => openOverviewSection("universities", "pending")}
             />
 
             <OverviewCard
@@ -518,6 +543,7 @@ export default function PlatformAdminDashboard() {
               value={approved}
               description="Universities approved for access"
               accent="#198754"
+              onClick={() => openOverviewSection("universities", "approved")}
             />
 
             <OverviewCard
@@ -525,6 +551,7 @@ export default function PlatformAdminDashboard() {
               value={rejected}
               description="Applications that were rejected"
               accent="#c0392b"
+              onClick={() => openOverviewSection("universities", "rejected")}
             />
 
             <OverviewCard
@@ -532,6 +559,7 @@ export default function PlatformAdminDashboard() {
               value={universityAdmins.length}
               description="University administrator accounts"
               accent="#315b85"
+              onClick={() => openOverviewSection("administrators")}
             />
 
             <OverviewCard
@@ -539,6 +567,14 @@ export default function PlatformAdminDashboard() {
               value={users.length}
               description="All registered platform users"
               accent="#b38b35"
+              onClick={() => {
+                setActiveTab("users");
+                setUserSearch("");
+                setUserRoleFilter("all");
+                setEditingInstitution(null);
+                setEditingAdmin(null);
+                clearMessages();
+              }}
             />
           </div>
 
