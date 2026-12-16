@@ -61,6 +61,70 @@ function StatusBadge({ status }) {
   );
 }
 
+function OverviewCard({ label, value, description, accent }) {
+  return (
+    <div className="col-12 col-sm-6 col-xl-4">
+      <div
+        className="card h-100 border-0"
+        style={{
+          borderRadius: "12px",
+          backgroundColor: "#ffffff",
+          borderLeft: `4px solid ${accent}`,
+          boxShadow: "0 3px 14px rgba(15, 35, 65, 0.07)",
+          transition: "transform 0.2s ease, box-shadow 0.2s ease",
+        }}
+        onMouseEnter={(event) => {
+          event.currentTarget.style.transform = "translateY(-4px)";
+          event.currentTarget.style.boxShadow =
+            "0 8px 22px rgba(15, 35, 65, 0.12)";
+        }}
+        onMouseLeave={(event) => {
+          event.currentTarget.style.transform = "translateY(0)";
+          event.currentTarget.style.boxShadow =
+            "0 3px 14px rgba(15, 35, 65, 0.07)";
+        }}
+      >
+        <div className="card-body p-4">
+          <p
+            className="mb-3 fw-semibold"
+            style={{
+              color: "#64748b",
+              fontSize: "0.88rem",
+              letterSpacing: "0.2px",
+            }}
+          >
+            {label}
+          </p>
+
+          <div
+            className="fw-bold mb-2"
+            style={{
+              color: "#142b4a",
+              fontSize: "2rem",
+              lineHeight: 1.2,
+            }}
+          >
+            {value}
+          </div>
+
+          <div
+            style={{
+              width: "36px",
+              height: "3px",
+              backgroundColor: accent,
+              borderRadius: "2px",
+            }}
+          />
+
+          <p className="small text-secondary mb-0 mt-3">
+            {description}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PlatformAdminDashboard() {
   const { user, signOut } = useAuth();
 
@@ -373,22 +437,22 @@ export default function PlatformAdminDashboard() {
             ARMS / Platform Management
           </p>
           <h2 className="fw-bold mb-1">Platform Administration</h2>
-        
-<p className="text-secondary mb-1">
-  Username: <strong>{user?.username || "floridah"}</strong>
-</p>
 
-<p className="text-secondary mb-1">
-  Full Name: <strong>
-    {getFullName(user || {}) === "Name not provided"
-      ? "FLORIDAH CHEPKIRUI"
-      : getFullName(user)}
-  </strong>
-</p>
+          <p className="text-secondary mb-1">
+            Username: <strong>{user?.username || "floridah"}</strong>
+          </p>
 
-<p className="text-secondary mb-0">
-  Role: Platform Administrator. Manage universities and platform accounts.
-</p>
+          <p className="text-secondary mb-1">
+            Full Name: <strong>
+              {getFullName(user || {}) === "Name not provided"
+                ? "FLORIDAH CHEPKIRUI"
+                : getFullName(user)}
+            </strong>
+          </p>
+
+          <p className="text-secondary mb-0">
+            Role: Platform Administrator. Manage universities and platform accounts.
+          </p>
         </div>
 
         <button className="btn btn-outline-danger" onClick={signOut}>
@@ -435,23 +499,47 @@ export default function PlatformAdminDashboard() {
           <h4 className="fw-semibold mb-3">Platform Overview</h4>
 
           <div className="row g-3 mb-4">
-            {[
-              ["Total Universities", institutions.length],
-              ["Pending Applications", pending],
-              ["Approved Universities", approved],
-              ["Rejected Applications", rejected],
-              ["University Administrators", universityAdmins.length],
-              ["Total User Accounts", users.length],
-            ].map(([label, value]) => (
-              <div className="col-12 col-sm-6 col-xl-4" key={label}>
-                <div className="card border-0 shadow-sm h-100">
-                  <div className="card-body">
-                    <p className="text-secondary mb-2">{label}</p>
-                    <h3 className="fw-bold mb-0">{value}</h3>
-                  </div>
-                </div>
-              </div>
-            ))}
+            <OverviewCard
+              label="Total Universities"
+              value={institutions.length}
+              description="Universities registered on the platform"
+              accent="#17365d"
+            />
+
+            <OverviewCard
+              label="Pending Applications"
+              value={pending}
+              description="Applications awaiting review"
+              accent="#d6a63c"
+            />
+
+            <OverviewCard
+              label="Approved Universities"
+              value={approved}
+              description="Universities approved for access"
+              accent="#198754"
+            />
+
+            <OverviewCard
+              label="Rejected Applications"
+              value={rejected}
+              description="Applications that were rejected"
+              accent="#c0392b"
+            />
+
+            <OverviewCard
+              label="University Administrators"
+              value={universityAdmins.length}
+              description="University administrator accounts"
+              accent="#315b85"
+            />
+
+            <OverviewCard
+              label="Total User Accounts"
+              value={users.length}
+              description="All registered platform users"
+              accent="#b38b35"
+            />
           </div>
 
           <div className="card border-0 shadow-sm">
