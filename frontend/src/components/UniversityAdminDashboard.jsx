@@ -82,6 +82,16 @@ export default function UniversityAdminDashboard() {
     loadData();
   }, []);
 
+  function changeTab(tab) {
+    setActiveTab(tab);
+    setSearch("");
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm);
+    setError("");
+    setSuccess("");
+  }
+
   function changeField(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
@@ -214,6 +224,33 @@ export default function UniversityAdminDashboard() {
     );
   }, [students, search]);
 
+  const allAccounts = useMemo(
+    () => [
+      ...students.map((item) => ({ ...item, accountRole: "Student" })),
+      ...supervisors.map((item) => ({ ...item, accountRole: "Supervisor" })),
+    ],
+    [students, supervisors]
+  );
+
+  const filteredAccounts = useMemo(() => {
+    const term = search.toLowerCase();
+
+    return allAccounts.filter((item) =>
+      [
+        item.username,
+        item.first_name,
+        item.last_name,
+        item.email,
+        item.registration_number,
+        item.course,
+        item.accountRole,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(term)
+    );
+  }, [allAccounts, search]);
+
   function TabButton({ id, children }) {
     return (
       <button
@@ -221,15 +258,40 @@ export default function UniversityAdminDashboard() {
         className={`btn me-2 mb-2 ${
           activeTab === id ? "btn-primary" : "btn-outline-secondary"
         }`}
-        onClick={() => {
-          setActiveTab(id);
-          setSearch("");
-          setShowForm(false);
-          setError("");
-          setSuccess("");
-        }}
+        onClick={() => changeTab(id)}
       >
         {children}
+      </button>
+    );
+  }
+
+  function OverviewCard({ title, count, description, onClick }) {
+    return (
+      <button
+        type="button"
+        className="card shadow-sm border-0 h-100 w-100 text-start"
+        onClick={onClick}
+        style={{
+          cursor: "pointer",
+          transition: "box-shadow 0.2s ease, transform 0.2s ease",
+        }}
+        onMouseEnter={(event) => {
+          event.currentTarget.style.transform = "translateY(-3px)";
+          event.currentTarget.style.boxShadow =
+            "0 0.5rem 1rem rgba(0, 0, 0, 0.12)";
+        }}
+        onMouseLeave={(event) => {
+          event.currentTarget.style.transform = "translateY(0)";
+          event.currentTarget.style.boxShadow = "";
+        }}
+      >
+        <span className="card-body">
+          <span className="text-muted d-block mb-2">{title}</span>
+          <span className="fw-bold d-block fs-2">{count}</span>
+          <span className="text-primary small d-block mt-2">
+            {description}
+          </span>
+        </span>
       </button>
     );
   }
@@ -262,6 +324,7 @@ export default function UniversityAdminDashboard() {
         <TabButton id="overview">Overview</TabButton>
         <TabButton id="supervisors">Supervisors</TabButton>
         <TabButton id="students">Students</TabButton>
+        <TabButton id="accounts">All Accounts</TabButton>
         <TabButton id="assignment">Supervisor Assignment</TabButton>
         <TabButton id="profile">Profile</TabButton>
       </div>
@@ -298,32 +361,30 @@ export default function UniversityAdminDashboard() {
 
               <div className="row g-3 mb-4">
                 <div className="col-md-4">
-                  <div className="card shadow-sm border-0 h-100">
-                    <div className="card-body">
-                      <p className="text-muted mb-2">Registered Students</p>
-                      <h2 className="fw-bold">{students.length}</h2>
-                    </div>
-                  </div>
+                  <OverviewCard
+                    title="Registered Students"
+                    count={students.length}
+                    description="View registered students"
+                    onClick={() => changeTab("students")}
+                  />
                 </div>
 
                 <div className="col-md-4">
-                  <div className="card shadow-sm border-0 h-100">
-                    <div className="card-body">
-                      <p className="text-muted mb-2">Supervisors</p>
-                      <h2 className="fw-bold">{supervisors.length}</h2>
-                    </div>
-                  </div>
+                  <OverviewCard
+                    title="Supervisors"
+                    count={supervisors.length}
+                    description="View registered supervisors"
+                    onClick={() => changeTab("supervisors")}
+                  />
                 </div>
 
                 <div className="col-md-4">
-                  <div className="card shadow-sm border-0 h-100">
-                    <div className="card-body">
-                      <p className="text-muted mb-2">Total Accounts</p>
-                      <h2 className="fw-bold">
-                        {students.length + supervisors.length}
-                      </h2>
-                    </div>
-                  </div>
+                  <OverviewCard
+                    title="Total Accounts"
+                    count={allAccounts.length}
+                    description="View all university accounts"
+                    onClick={() => changeTab("accounts")}
+                  />
                 </div>
               </div>
 
@@ -629,6 +690,69 @@ export default function UniversityAdminDashboard() {
             </>
           )}
 
+          {activeTab === "accounts" && (
+            <>
+              <div className="mb-3">
+                <h4 className="fw-bold mb-1">All University Accounts</h4>
+                <p className="text-muted">
+                  View students and supervisors registered under your university.
+                </p>
+              </div>
+
+              <div className="card border-0 shadow-sm">
+                <div className="card-body">
+                  <div className="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h5 className="fw-bold mb-2">
+                      Total Accounts ({allAccounts.length})
+                    </h5>
+
+                    <input
+                      className="form-control"
+                      style={{ maxWidth: "300px" }}
+                      placeholder="Search all accounts..."
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                    />
+                  </div>
+
+                  <div className="table-responsive">
+                    <table className="table table-hover align-middle">
+                      <thead>
+                        <tr>
+                          <th>Username</th>
+                          <th>Full Name</th>
+                          <th>Account Type</th>
+                          <th>Registration Number</th>
+                          <th>Email</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {filteredAccounts.map((item) => (
+                          <tr key={`${item.accountRole}-${item.id}`}>
+                            <td>{item.username || "-"}</td>
+                            <td>{getFullName(item)}</td>
+                            <td>{item.accountRole}</td>
+                            <td>{item.registration_number || "-"}</td>
+                            <td>{item.email || "-"}</td>
+                          </tr>
+                        ))}
+
+                        {filteredAccounts.length === 0 && (
+                          <tr>
+                            <td colSpan="5" className="text-center text-muted py-4">
+                              No accounts found.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
           {activeTab === "assignment" && (
             <StudentSupervisorAssignment
               students={students}
@@ -682,11 +806,12 @@ export default function UniversityAdminDashboard() {
 
       <div className="mt-4 text-end">
         <button
+          type="button"
           className="btn btn-outline-secondary btn-sm"
           onClick={loadData}
           disabled={loading}
         >
-          Refresh Information
+          {loading ? "Refreshing..." : "Refresh Info"}
         </button>
       </div>
     </div>
